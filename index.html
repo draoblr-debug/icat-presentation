@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<!--
+  HOW TO RUN THIS DECK SO VIDEOS PLAY INLINE
+  ============================================
+  The ICAT logos are embedded directly in this file as base64 data,
+  so no "assets" folder is needed — this HTML file is fully
+  self-contained and portable on its own.
+
+  YouTube videos are the one exception: they will not play if you
+  just double-click this file (that opens it as file:///... and
+  YouTube blocks that origin). Use one of these instead:
+
+  OPTION A — quick local server (works offline once loaded):
+    1. Open Terminal / Command Prompt in the folder with this file.
+    2. Run:  python3 -m http.server 8000
+             (Windows: py -m http.server 8000)
+    3. Open in your browser: http://localhost:8000/icat_design_factory.html
+
+  OPTION B — host it (best for the event itself, any device):
+    Upload this single file to any static host — Netlify, Vercel,
+    GitHub Pages, or even a shared Google Drive "publish to web" link
+    all work. Any https:// URL will play the videos correctly.
+
+  The deck itself will show a small banner reminding you of this if
+  it detects it was opened directly as a file.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Design Factory — Introduction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Bungee&family=Kalam:wght@700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   ICAT — DIGITAL DESIGN FACTORY · INTRODUCTION DECK
+   Design language: the Digital Design Factory workshop poster,
+   matched to the live session screen. Royal blue with a dot grid,
+   chunky white type with a pink 3D edge, yellow handwritten
+   kickers, yellow rules and sparkles, the ICAT logo on a white plate.
+   ============================================================ */
+:root{
+  --blue:#1863b0; --glow:#1a90ce; --deep:#104f97; --navy:#0b2d63; --night:#082f61;
+  --pink:#ec2463; --pink-d:#a81c4c; --yellow:#f8e84a; --rule:#f0d444; --sky:#7fdaff;
+  --white:#fff; --soft:rgba(255,255,255,.80); --faint:rgba(255,255,255,.58);
+  /* legacy token names used in slide markup */
+  --bg:var(--blue); --bg2:var(--deep); --panel:rgba(8,47,97,.55); --ink:#fff; --muted:var(--soft);
+  --cyan:var(--sky); --gold:var(--yellow); --line:rgba(255,255,255,.45);
+  --font:'Archivo','Arial',system-ui,sans-serif;
+  --chunky:'Bungee','Arial Black',Impact,sans-serif;
+  --hand:'Kalam','Comic Sans MS',cursive;
+  --display:var(--chunky); --body:var(--font); --mono:var(--font);
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+html,body{height:100%; background:var(--night); overflow:hidden;}
+body{font:450 17px/1.45 var(--font); color:#fff; -webkit-font-smoothing:antialiased;}
+@media (prefers-reduced-motion: reduce){ *{animation-duration:.01ms !important; transition-duration:.01ms !important;} }
+
+/* ---------- deck shell ---------- */
+#deck{position:relative; width:100vw; height:100vh; overflow:hidden;}
+.slide{
+  position:absolute; inset:0; display:flex; flex-direction:column; justify-content:center;
+  padding:15vh 8vw 11vh;
+  opacity:0; pointer-events:none; transform:translateY(24px) scale(.985);
+  transition:opacity .6s cubic-bezier(.22,.61,.36,1), transform .7s cubic-bezier(.22,.61,.36,1);
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 8%, var(--glow) 0%, rgba(26,144,206,0) 70%),
+    radial-gradient(rgba(140,210,255,.22) 1.4px, transparent 2px) 0 0/44px 44px,
+    linear-gradient(180deg, #1868b3 0%, var(--blue) 55%, var(--deep) 100%);
+}
+.slide.alt{
+  background:
+    radial-gradient(ellipse 70% 55% at 85% 10%, var(--glow) 0%, rgba(26,144,206,0) 70%),
+    radial-gradient(rgba(140,210,255,.22) 1.4px, transparent 2px) 0 0/44px 44px,
+    linear-gradient(180deg, #1868b3 0%, var(--blue) 50%, var(--deep) 100%);
+}
+.slide.title-slide{padding:20vh 8vw 11vh;}
+.slide.active{opacity:1; pointer-events:auto; transform:none; z-index:5;}
+.slide.leaving{opacity:0; transform:translateY(-24px) scale(1.01); z-index:4;}
+#cutflash{position:fixed; inset:0; background:var(--night); z-index:999; opacity:0; pointer-events:none; transition:opacity .12s linear;}
+#cutflash.flash{opacity:1; transition:opacity 0s;}
+
+/* ---------- header: logo plate flush to the top edge, as on the poster ---------- */
+.df-top{position:fixed; left:8vw; top:0; z-index:40; display:flex; align-items:flex-start; gap:1.6vw; transition:opacity .4s;}
+.plate{background:#fff; display:inline-flex; align-items:center; justify-content:center; box-shadow:0 10px 30px rgba(0,20,70,.25);}
+.plate img{display:block; height:100%; width:auto;}
+.df-top .plate{height:11vh; padding:1.4vh 1.3vw 1.8vh;}
+.df-top .ev{padding-top:2.6vh; line-height:1;}
+.df-top .ev b{display:block; font-size:clamp(1rem,1.7vw,1.6rem);}
+.df-top .ev span{display:block; margin-top:.7vh; font-family:var(--hand); font-weight:700; font-size:clamp(.95rem,1.4vw,1.35rem); color:var(--yellow);}
+body.on-title .df-top{opacity:0; pointer-events:none;}
+
+/* ---------- type ---------- */
+.dd, h1.big{
+  font-family:var(--chunky); font-weight:400; color:#fff; text-transform:uppercase; letter-spacing:.005em;
+  text-shadow:-.03em -.03em 0 var(--pink),.03em -.03em 0 var(--pink),-.03em .03em 0 var(--pink),.03em .03em 0 var(--pink),
+    .05em .05em 0 var(--pink),.07em .07em 0 var(--pink),.09em .09em 0 var(--pink-d),.11em .11em 0 var(--pink-d),.13em .15em .12em rgba(0,20,70,.35);
+}
+h1.big{font-size:clamp(1.7rem,3.4vw,3.1rem); line-height:1.08; opacity:0; padding-bottom:.12em;}
+.title-slide h1.big{font-size:clamp(2.2rem,4.8vw,4.6rem);}
+h1.big.statement{font-size:clamp(1.5rem,2.8vw,2.6rem); line-height:1.2;}
+.slide.active h1.big{animation:titleIn .8s cubic-bezier(.22,.61,.36,1) .08s both;}
+h1.big .accent, h1.big .accent2, .dd.y{color:var(--yellow);}
+@keyframes titleIn{from{opacity:0; transform:translateY(28px);} to{opacity:1; transform:none;}}
+@keyframes eyebrowIn{from{opacity:0; transform:translateY(14px);} to{opacity:1; transform:none;}}
+
+.eyebrow, .kick{
+  font-family:var(--hand); font-weight:700; font-size:clamp(1.05rem,1.7vw,1.6rem); line-height:1.1;
+  color:var(--yellow); margin-bottom:.7rem; display:flex; align-items:center; gap:.55rem;
+}
+.eyebrow{opacity:0;}
+.slide.active .eyebrow{animation:eyebrowIn .6s cubic-bezier(.22,.61,.36,1) both;}
+.eyebrow::before{content:''; width:.85em; height:.85em; flex:none; background:var(--yellow);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
+
+.icat-word-img{height:.9em; width:auto; display:inline-block; vertical-align:-.12em; background:#fff; padding:.07em .16em; border-radius:.06em; box-shadow:.08em .1em 0 var(--pink-d);}
+.lede{font-size:clamp(1.05rem,1.6vw,1.5rem); color:var(--soft); max-width:52ch; line-height:1.45; margin-top:1.1rem; font-weight:550;}
+.body-text{font-size:clamp(1rem,1.25vw,1.2rem); line-height:1.55; color:rgba(255,255,255,.92); max-width:60ch;}
+.quote{font-family:var(--font); font-weight:850; font-stretch:108%; text-transform:none; font-size:clamp(1.5rem,2.6vw,2.4rem); line-height:1.22; color:#fff;}
+.quote .hl{color:var(--yellow);}
+.small-caps{font-stretch:72%; font-weight:800; font-size:.95rem; letter-spacing:.04em; color:var(--yellow); text-transform:uppercase;}
+.hand{font-family:var(--hand); font-weight:700; color:var(--yellow);}
+
+/* ---------- fragments ---------- */
+.frag{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s cubic-bezier(.22,.61,.36,1);}
+.frag.visible{opacity:1; transform:none;}
+
+/* ---------- layout ---------- */
+.hero-wrap{max-width:1000px;}
+.split{display:grid; grid-template-columns:1.05fr .95fr; gap:4.5vw; align-items:center; height:100%;}
+@media(max-width:900px){.split{grid-template-columns:1fr; gap:2rem;}}
+
+.card, .stat-card, .flow-step{
+  background:rgba(8,47,97,.5); border:3px solid #fff; border-radius:16px; position:relative;
+  box-shadow:0 18px 40px rgba(0,20,70,.3);
+}
+.card-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.1rem; margin-top:1.8rem;}
+@media(max-width:900px){.card-grid{grid-template-columns:1fr;}}
+.card{padding:1.4rem 1.6rem;}
+.card .num, .flow-step .n, .stat-card .stat{font-family:var(--chunky); font-weight:400; line-height:1; color:var(--yellow); text-shadow:.04em .05em 0 var(--pink-d);}
+.card .num{font-size:2.3rem; margin-bottom:.5rem;}
+.card h3{font-weight:900; font-stretch:112%; font-size:1.25rem; letter-spacing:.01em; margin-bottom:.4rem; text-transform:uppercase;}
+.card p{color:var(--soft); font-size:1.02rem; line-height:1.45;}
+
+.trio{display:grid; grid-template-columns:repeat(3,1fr); gap:1.1rem; margin-top:1.8rem;}
+@media(max-width:900px){.trio{grid-template-columns:1fr;}}
+.stat-card{padding:1.5rem;}
+.stat-card .stat{font-size:3rem;}
+.stat-card .label{font-stretch:72%; font-weight:800; font-size:1rem; letter-spacing:.03em; color:#fff; margin:.7rem 0 .4rem; text-transform:uppercase;}
+.stat-card p{color:var(--soft); font-size:.98rem; line-height:1.45;}
+.stat-card .src{font-family:var(--hand); font-weight:700; font-size:.95rem; color:var(--yellow); margin-top:.8rem;}
+
+.flow{display:flex; align-items:stretch; gap:.9rem; margin-top:2.2rem; flex-wrap:wrap;}
+.flow-step{flex:1; min-width:150px; padding:1.3rem;}
+.flow-step .n{font-size:2.2rem;}
+.flow-step h4{font-weight:900; font-stretch:112%; font-size:1.15rem; letter-spacing:.02em; margin:.5rem 0 .3rem; text-transform:uppercase;}
+.flow-step p{font-size:.98rem; color:var(--soft); line-height:1.4;}
+.flow-arrow{align-self:center; color:var(--yellow); font-size:1.8rem; font-weight:900;}
+
+/* ---------- video ---------- */
+.video-frame{
+  position:relative; width:auto; height:min(70vh,780px); aspect-ratio:9/16; margin:0 auto;
+  border-radius:14px; overflow:hidden; background:var(--navy); border:5px solid #fff;
+  box-shadow:0 20px 44px rgba(0,20,70,.35);
+}
+.video-frame iframe, .video-frame video{width:100%; height:100%; border:0; display:block; object-fit:cover;}
+.video-frame.landscape{aspect-ratio:16/9; width:100%; height:auto; max-height:none; margin:0;}
+/* two portrait videos side by side: sized from the column's width, never wrapping */
+.video-row{display:flex; gap:1.1rem; justify-content:center; flex-wrap:nowrap;}
+.video-row > div{flex:0 1 auto; width:min(250px, calc(50% - .55rem), 25vh);}
+.video-row .video-frame{width:100%; height:auto; aspect-ratio:9/16; max-height:none; margin:0;}
+.video-row .video-caption{max-width:100%;}
+.video-placeholder{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.7rem; background:var(--navy); text-align:center; padding:1.5rem;}
+.video-placeholder .play{width:58px; height:58px; border-radius:50%; border:3px solid var(--yellow); display:flex; align-items:center; justify-content:center; color:var(--yellow); font-size:1.1rem;}
+.video-placeholder .msg{font-size:.8rem; color:var(--soft); max-width:32ch;}
+.video-caption{display:flex; flex-direction:column; gap:.1rem; margin-top:.7rem;}
+.video-caption .name{font-weight:850; font-size:1.05rem; line-height:1.1;}
+.video-caption .role{font-family:var(--hand); font-weight:700; font-size:.95rem; color:var(--yellow); line-height:1.15;}
+
+/* ---------- footer: the poster's yellow-ruled info band ---------- */
+.slug{position:fixed; left:8vw; right:8vw; bottom:2.6vh; height:6.2vh; min-height:40px; z-index:50;
+  border-top:3px solid var(--rule); border-bottom:3px solid var(--rule);
+  display:flex; align-items:center; justify-content:space-between; gap:2vw; white-space:nowrap;}
+#strip{display:flex; gap:5px; align-items:center;}
+#strip i{width:10px; height:10px; border-radius:50%; border:2px solid rgba(255,255,255,.55);}
+#strip i.done{background:#fff; border-color:#fff;}
+#strip i.now{width:22px; height:22px; border:0; border-radius:0; background:var(--yellow);
+  clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);}
+.slug .info{display:flex; gap:1.6vw; align-items:center; font-stretch:62%; font-weight:750; font-size:clamp(.8rem,1.15vw,1.15rem); letter-spacing:.04em; text-transform:uppercase;}
+.slug .info .sep{color:var(--yellow);}
+.timecode{font-family:var(--chunky); font-stretch:100%; font-weight:400; font-size:clamp(.85rem,1.15vw,1.1rem); color:#fff; letter-spacing:0;}
+.timecode .cur{color:var(--yellow);}
+
+#progress{position:fixed; top:0; left:0; height:4px; background:var(--yellow); z-index:60; transition:width .5s cubic-bezier(.22,.61,.36,1);}
+.nav-btn{
+  position:fixed; top:50%; transform:translateY(-50%); z-index:50; width:46px; height:46px;
+  border:3px solid #fff; border-radius:12px; background:transparent; color:#fff; font-size:1.1rem; font-weight:900;
+  display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background .2s, transform .2s;
+}
+.nav-btn:hover{background:var(--pink); transform:translateY(-50%) scale(1.06);}
+.nav-btn:focus-visible{outline:3px solid var(--yellow); outline-offset:2px;}
+#prevBtn{left:2vw;} #nextBtn{right:2vw;}
+.hint{position:fixed; top:3.4vh; right:8vw; z-index:50; font-stretch:62%; font-weight:700; font-size:.8rem; color:var(--faint); letter-spacing:.06em; text-transform:uppercase;}
+
+/* sparkles */
+.sp{position:absolute; color:var(--yellow); pointer-events:none; z-index:1; filter:drop-shadow(0 4px 10px rgba(0,20,70,.25));}
+.sp svg{display:block;}
+
+/* misc */
+.glow-orb{display:none;}
+.fineprint{font-stretch:72%; font-weight:700; font-size:.95rem; letter-spacing:.02em; color:var(--soft); margin-top:1.4rem; max-width:60ch; line-height:1.4;}
+.fineprint.hand{font-family:var(--hand); font-stretch:100%; letter-spacing:0; color:var(--yellow); font-size:clamp(1.1rem,1.6vw,1.5rem);}
+.photo{border:5px solid #fff; border-radius:14px; box-shadow:0 20px 44px rgba(0,20,70,.35);}
+.title-slide .plate-xl{position:absolute; top:0; left:8vw; height:17vh; padding:2vh 1.8vw 2.6vh; z-index:2;}
+.plate-md{height:11vh; padding:1.4vh 1.4vw 1.8vh; margin:0 auto 1.6rem;}
+.presenter{margin-top:2.6rem; display:flex; flex-direction:column; gap:.2rem;}
+.presenter .pname{font-weight:900; font-stretch:112%; font-size:1.3rem;}
+.presenter .prole{font-stretch:72%; font-weight:700; font-size:1rem; letter-spacing:.03em; color:var(--soft); text-transform:uppercase;}
+.closing-cities{font-stretch:72%; font-weight:800; text-transform:uppercase; letter-spacing:.18em; color:#fff; font-size:1rem; margin-top:2rem;}
+.closing-cities .sep{color:var(--yellow);}
+
+.protocol-warning{position:fixed; top:0; left:0; right:0; z-index:200; background:var(--pink); border-bottom:3px solid #fff; color:#fff;
+  font-size:.88rem; padding:.65rem 3rem .65rem 1.2rem; line-height:1.4;}
+.protocol-warning code{background:rgba(0,0,0,.18); padding:.05rem .35rem; border-radius:4px;}
+.protocol-warning button{position:absolute; right:1rem; top:50%; transform:translateY(-50%); background:none; border:none; color:#fff; font-size:1.3rem; cursor:pointer; line-height:1;}
+
+</style>
+</head>
+<body>
+
+<div id="protocolWarning" class="protocol-warning" style="display:none;">
+  <strong>Videos won't play from a double-clicked file.</strong>
+  YouTube blocks embeds opened as <code>file://</code>. Serve this folder locally — see instructions in the file — then open the <code>http://</code> link instead.
+  <button id="dismissWarning" aria-label="Dismiss">&times;</button>
+</div>
+<div id="progress" style="width:0%"></div>
+<div id="cutflash"></div>
+
+<div id="deck"></div>
+
+<button class="nav-btn" id="prevBtn" aria-label="Previous">&#8592;</button>
+<button class="nav-btn" id="nextBtn" aria-label="Next">&#8594;</button>
+<header class="df-top" aria-label="Digital Design Factory">
+  <span class="plate"><img id="dfTopLogo" alt="ICAT College of Design and Media"></span>
+  <div class="ev"><b class="dd">Digital Design Factory</b><span>Introduction</span></div>
+</header>
+<footer class="slug">
+  <div id="strip" aria-hidden="true"></div>
+  <div class="info"><span>ICAT College of Design &amp; Media</span><span class="sep">&#10022;</span><span>Bangalore</span><span class="sep">&#10022;</span><span>20 December 2026</span>
+    <span class="timecode"><span class="cur" id="curNum">01</span> / <span id="totalNum">11</span></span></div>
+</footer>
+<div class="hint">Space / &#8594; advance &nbsp;·&nbsp; &#8592; back &nbsp;·&nbsp; F fullscreen</div>
+
+<script>
+/* ============================================================
+   VIDEO CONFIG — this is the only section you need to edit.
+   For each person, set EITHER a youtube id OR a local file path.
+     youtube:  { type:'youtube', id:'dQw4w9WgXcQ' }
+               (the id is the part after watch?v= in the URL)
+     local:    { type:'local', src:'videos/bhagvanth.mp4' }
+               (place the .mp4 file in a "videos" folder next to
+               this HTML file, or point src at any reachable URL)
+   Leave as null to show a "coming soon" placeholder instead.
+   ============================================================ */
+const VIDEOS = {
+  bhagvanth:   { type:'youtube', id:'jQ5gtqWszmk' }, // The time capsule
+  sangeeta:    null,
+  abhishek:    { type:'youtube', id:'i8G7QWUuimI' }, // 3.5 years for first recognition
+  karthikeyan: { type:'youtube', id:'NO3BF7mDync', start:629, end:690, landscape:true }, // 95% to 5% — the need for patience (10:29–11:30)
+  arjun:       null,
+  vineeth:     null,
+  bhanu:       { type:'youtube', id:'nLeTQrBOxq8' }, // VFX student -> Unreal Engine -> Deloitte Virtual Production Expert
+  amol:        { type:'youtube', id:'5Ier-peAl04' }, // Role of design school in filmmaking
+  govardhan:   { type:'youtube', id:'WmBLNbvDFI4' }, // Need for college in the AI era
+  shashidhar1: { type:'youtube', id:'GZxpDZKHrv8' }, // Need for foundation
+  shashidhar2: { type:'youtube', id:'bWZw-NPMjVc' }, // The joy of creating without being stressed
+  surendran:   { type:'youtube', id:'Sj1mAgJyNhA' }, // On the need for RVJ
+  arpith:      { type:'youtube', id:'w0wxuG5-caQ' }, // Importance of curiosity
+  zeeshan_bmw: { type:'youtube', id:'VHNjcR1_gE4' }, // BMTC to BMW
+  zeeshan_pixar:{type:'youtube', id:'UJYGw4w4CRY' }, // Building the Disney/Pixar of India
+  moulieswaran:{ type:'youtube', id:'IwUJ3n4VI1E' }, // 3D printing
+};
+
+function videoFrame(key, name, role){
+  const v = VIDEOS[key];
+  let inner;
+  if(v && v.type === 'youtube'){
+    let src = `https://www.youtube.com/embed/${v.id}?rel=0&modestbranding=1&playsinline=1`;
+    if(v.start != null) src += `&start=${v.start}`;
+    if(v.end != null) src += `&end=${v.end}`;
+    inner = `<iframe src="${src}" title="${name}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`;
+  } else if(v && v.type === 'local'){
+    inner = `<video controls preload="none" src="${v.src}"></video>`;
+  } else {
+    inner = `<div class="video-placeholder">
+        <div class="play">&#9658;</div>
+        <div class="msg">D2A EPISODE — ${name.toUpperCase()}<br>Drop a YouTube ID or local file into the VIDEOS config to activate this player.</div>
+      </div>`;
+  }
+  const frameClass = (v && v.landscape) ? 'video-frame landscape' : 'video-frame';
+  return `<div>
+      <div class="${frameClass}">${inner}</div>
+      <div class="video-caption"><span class="name">${name}</span><span class="role">${role}</span></div>
+    </div>`;
+}
+
+function fragList(items, tag){
+  tag = tag || 'p';
+  return items.map((t,i)=>`<${tag} class="frag body-text" style="margin-top:${i===0?'1.4rem':'.8rem'}">${t}</${tag}>`).join('');
+}
+
+const DF_LOGO = 'img/logo.jpg';
+document.getElementById('dfTopLogo').src = DF_LOGO;
+const SPARK = (size, pos) => `<span class="sp" style="${pos}"><svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0c.9 7.2 4.6 10.9 12 12-7.4 1.1-11.1 4.8-12 12-.9-7.2-4.6-10.9-12-12C7.4 10.9 11.1 7.2 12 0z"/></svg></span>`;
+
+/* ============================================================
+   SLIDE DEFINITIONS
+   ============================================================ */
+const SLIDES = [
+
+// 1 -----------------------------------------------------------
+{cls:'title-slide', bg:'bg', html:`
+  <span class="plate plate-xl"><img src="${DF_LOGO}" alt="ICAT College of Design and Media"></span>
+  ${SPARK(84,'right:10vw;top:17vh')}${SPARK(40,'right:19vw;top:31vh')}${SPARK(30,'right:7vw;bottom:24vh')}
+  <p class="kick">Sunday, 20 December 2026 · ICAT Bangalore</p>
+  <h1 class="big">Welcome to the<br>Digital Design<br>Factory</h1>
+  <div class="lede frag">From Dreamers to Achievers</div>
+  <div class="presenter frag">
+    <div class="pname">Rajeev A Ganesan</div>
+    <div class="prole">Deputy Regional Academic Officer, ICAT Bangalore · Filmmaker &amp; Educator</div>
+  </div>`
+},
+
+// 2 -----------------------------------------------------------
+{bg:'bg2', html:`
+  <div class="split frag" style="align-items:center;">
+    <div>
+      <h1 class="big">Rajeev A<br>Ganesan</h1>
+      <div class="lede">Screenwriter · Director · Cinematographer · Educator</div>
+      <div class="quote frag" style="max-width:58ch; margin-top:1.6rem; font-size:1.25rem;">
+        "An Indian filmmaker, cinematographer, and educator whose work centers on democratising storytelling — building tools and teaching practices that put the power to tell a story into more hands, not fewer. His focus stays on the craft itself: writing, framing, and directing, rooted in lived experience."
+      </div>
+      <div class="fineprint frag" style="margin-top:1rem;">linkedin.com/in/rajeevganesan</div>
+    </div>
+    <div>
+      <img src="img/rajeev.jpg" alt="Rajeev directing an actor in a motion-capture suit on set" class="photo" style="width:100%; display:block;">
+    </div>
+  </div>`
+},
+
+// 3 -----------------------------------------------------------
+{bg:'bg', html:`
+  ${SPARK(70,'right:12vw;top:19vh')}${SPARK(34,'left:9vw;bottom:22vh')}
+  <div class="hero-wrap" style="text-align:center; margin:0 auto;">
+    <p class="quote frag" style="font-size:clamp(1.8rem,3.2vw,3rem); max-width:24ch; margin:0 auto; text-align:center;">"If you teach today's students as you taught yesterday's, you rob them of their tomorrow."</p>
+    <p class="fineprint hand frag" style="margin:1.6rem auto 0; text-align:center; max-width:60ch;">— John Dewey, American philosopher and educator</p>
+  </div>`
+},
+
+// 4 -----------------------------------------------------------
+{bg:'bg2', html:`
+    <h1 class="big"><img class="icat-word-img" src="img/icat-wordmark.png" alt="ICAT" style="height:1.15em; vertical-align:-.18em; margin-right:.05em;">: The Catalyst<br>For Your Ambition</h1>
+  <p class="body-text frag" style="margin-top:1rem;">We are the portal that takes the raw, wild energy of your ambition and gives it a plan, a shape, a direction.</p>
+  <div class="flow">
+    <div class="flow-step frag"><div class="n">1</div><h4>Dream</h4><p>The spark that brought you here.</p></div>
+    <div class="flow-arrow frag">&#8594;</div>
+    <div class="flow-step frag"><div class="n">2</div><h4>Plan</h4><p>Structure, mentorship, curriculum.</p></div>
+    <div class="flow-arrow frag">&#8594;</div>
+    <div class="flow-step frag"><div class="n">3</div><h4>Shape</h4><p>Craft, skill, portfolio, taste.</p></div>
+    <div class="flow-arrow frag">&#8594;</div>
+    <div class="flow-step frag" style="border-color:var(--gold)"><div class="n" style="color:var(--gold)">4</div><h4>Achieve</h4><p>Dreamer becomes achiever.</p></div>
+  </div>`
+},
+
+// 5 -----------------------------------------------------------
+{bg:'bg2', html:`
+  <h1 class="big">Four Outcomes Your<br>Education Must Deliver</h1>
+  <div class="card-grid">
+    <div class="card frag"><div class="num">01</div><h3>Research</h3><p>Understand culture, people, systems, and problems deeply — before you ever pick up a tool.</p></div>
+    <div class="card frag"><div class="num" style="color:var(--cyan)">02</div><h3>IP Creation</h3><p>Develop original films, games, and creative worlds — work that belongs to you.</p></div>
+    <div class="card frag"><div class="num" style="color:var(--cyan)">03</div><h3>Employment</h3><p>Build a portfolio through real projects and real industry review.</p></div>
+    <div class="card frag"><div class="num">04</div><h3>Entrepreneurship</h3><p>Use design thinking to solve startup and real-world challenges.</p></div>
+  </div>`
+},
+
+// 6 -----------------------------------------------------------
+{bg:'bg2', html:`
+  <div class="eyebrow">Sometimes, the metaphor becomes literal</div>
+  <h1 class="big">Plant Your Dream Today</h1>
+  <div class="split" style="margin-top:1rem; align-items:flex-start;">
+    <div>
+      <div class="frag" style="display:flex; gap:.9rem; flex-wrap:wrap;">
+        <img src="img/timecapsule-1.jpg" alt="The actual handwritten time capsule note, dated 12/12/2012" style="height:27vh; max-height:280px; width:auto; border-radius:12px; border:5px solid #fff; box-shadow:0 18px 40px rgba(0,20,70,.35);">
+        <img src="img/timecapsule-2.jpg" alt="Digging up the time capsule years later" style="height:27vh; max-height:280px; width:auto; border-radius:12px; border:5px solid #fff; box-shadow:0 18px 40px rgba(0,20,70,.35);">
+      </div>
+      <div class="card frag" style="margin-top:1rem;">
+        <div class="small-caps">December 12, 2012</div>
+        <p class="body-text" style="margin-top:.6rem;">Amol, Bhagvanth and his batchmates buried a time capsule on this campus, containing their boldest ambitions.</p>
+        <p class="quote" style="margin-top:.8rem; font-size:1.1rem;">Years later, they dug it up — having achieved them.</p>
+      </div>
+    </div>
+    <div>
+      <div class="video-row frag" style="justify-content:flex-start; gap:.9rem;">
+        ${videoFrame('bhagvanth','Bhagvanth','Speaking about the time capsule')}
+        ${videoFrame('zeeshan_bmw','Zeeshan','BMTC bus to BMW')}
+      </div>
+      <p class="quote frag" style="margin-top:1.2rem; font-size:1.1rem;">He once rode a public bus to this campus. Years later, he returned as a founder — in a BMW.</p>
+    </div>
+  </div>`
+},
+
+// 7 -----------------------------------------------------------
+{bg:'bg2', html:`
+  <div class="hero-wrap">
+    <div class="eyebrow">Magic vs. Miracle</div>
+    <h1 class="big">Be The Miracle</h1>
+    <p class="body-text frag" style="margin-top:1.2rem; font-size:1.1rem;">A magic trick is an illusion — impressive for a moment, then forgotten. A miracle is something real, built through effort, sustained over years. A dream written on a scrap of paper and dug up a decade later isn't magic. It's the result of showing up, again and again.</p>
+    <div class="frag" style="margin-top:1.6rem; padding:1.4rem 1.6rem; border:3px solid #fff; border-left:10px solid var(--yellow); background:rgba(8,47,97,.5); border-radius:14px;">
+      <p class="quote" style="font-size:1.3rem; color:var(--ink);">"You want to see a miracle, son? Be the miracle."</p>
+      <p class="fineprint hand" style="margin-top:.6rem;">— God, <em>Bruce Almighty</em> (2003)</p>
+    </div>
+    <p class="quote frag" style="margin-top:1.2rem; font-size:1.3rem; color:var(--gold);">Nobody is going to wave a wand over your career. You are.</p>
+  </div>`
+},
+
+// 8 -----------------------------------------------------------
+{bg:'bg2', html:`
+  <div class="split">
+    <div>
+      <h1 class="big">Patience Is Your<br>Biggest Asset</h1>
+      <p class="body-text frag" style="margin-top:1.1rem;">In an era where everything happens with a quick click, your biggest asset will be patience.</p>
+      <div class="card frag" style="margin-top:1.4rem;">
+        <div class="small-caps">Shashidhar · Senior Game Artist</div>
+        <p class="body-text" style="margin-top:.6rem;">10 stress-free years — credited to his first year at ICAT, where students didn't touch a single digital tool. Software upgrades every six months. A strong foundation in composition and color is what truly creates art.</p>
+      </div>
+    </div>
+    <div class="video-row">
+      <div class="frag">${videoFrame('shashidhar1','Shashidhar HM','On the need for foundation')}</div>
+      <div class="frag">${videoFrame('shashidhar2','Shashidhar HM','The joy of creating without stress')}</div>
+    </div>
+  </div>`
+},
+
+// 9 -----------------------------------------------------------
+{bg:'bg', html:`
+  <h1 class="big">You're Joining India's<br>Growth Story</h1>
+  <p class="body-text frag" style="margin-top:1rem;">Over the next decade, India is set to become one of the world's creative epicenters — and the numbers already show it.</p>
+  <div class="trio">
+    <div class="stat-card frag"><div class="stat">₹2.5T</div><div class="label">India's orange economy, 2024</div><p>The creative &amp; media economy is growing to ₹3.06 trillion by 2027 — around 7% a year.</p><div class="src">CII / PIB, Economic Survey 2025-26</div></div>
+    <div class="stat-card frag"><div class="stat">$2.2B</div><div class="label">Animation &amp; VFX by 2026</div><p>Up from $1.3B in 2023 — one of the fastest-growing segments in the entire sector.</p><div class="src">CII-IBEF report, Ministry of I&amp;B</div></div>
+    <div class="stat-card frag"><div class="stat">2M</div><div class="label">New AVGC jobs by 2030</div><p>~160,000 new jobs a year in animation, VFX, gaming, and comics alone.</p><div class="src">NASSCOM / CII-IBEF projections</div></div>
+  </div>
+  <p class="quote frag" style="margin-top:1.4rem; font-size:1.4rem;">This college — already part of that story — is only going to get shinier. <span class="hl">So are you.</span></p>`
+},
+
+// 10 -----------------------------------------------------------
+{bg:'bg', html:`
+  ${SPARK(72,'right:11vw;top:20vh')}${SPARK(34,'right:21vw;top:34vh')}
+  <div class="hero-wrap" style="max-width:1200px">
+    <h1 class="big statement">Creativity is not an inborn talent.<br>It is a process, that can be learnt and mastered.</h1>
+    <p class="quote frag" style="margin-top:1.8rem; font-size:1.4rem; color:var(--gold);">Today, you'll see that process in action.</p>
+  </div>`
+},
+
+// 11 -----------------------------------------------------------
+{cls:'title-slide', bg:'bg', html:`
+  ${SPARK(80,'left:12vw;top:22vh')}${SPARK(38,'right:13vw;top:30vh')}${SPARK(30,'right:20vw;bottom:24vh')}
+  <div style="text-align:center; max-width:900px; margin:0 auto;">
+    <span class="plate plate-md frag"><img src="${DF_LOGO}" alt="ICAT College of Design and Media"></span>
+    <h1 class="big">What is your<br><span class="accent2">Ambition</span>?</h1>
+    <div class="lede frag" style="margin:1.2rem auto 0; text-align:center;">Now, let's step into the Digital Design Factory.</div>
+    <div class="closing-cities frag">Chennai <span class="sep">&#10022;</span> Bangalore <span class="sep">&#10022;</span> Hyderabad</div>
+    <div class="fineprint frag" style="text-align:center; margin:2rem auto 0;">Rajeev A Ganesan · Deputy Regional Academic Officer, ICAT Bangalore</div>
+  </div>`
+},
+
+];
+
+/* ============================================================
+   ENGINE
+   ============================================================ */
+const deck = document.getElementById('deck');
+const totalNum = document.getElementById('totalNum');
+totalNum.textContent = String(SLIDES.length).padStart(2,'0');
+
+SLIDES.forEach((s, i)=>{
+  const el = document.createElement('section');
+  el.className = 'slide ' + (s.bg==='bg2' ? 'alt' : s.bg==='panel' ? 'panel-bg' : '') + (s.cls?(' '+s.cls):'');
+  el.dataset.index = i;
+  el.innerHTML = s.html;
+  deck.appendChild(el);
+});
+
+const slideEls = Array.from(document.querySelectorAll('.slide'));
+let current = 0;
+
+function renderStrip(){
+  const strip = document.getElementById('strip');
+  strip.innerHTML = SLIDES.map((s,i)=>`<i class="${i<current?'done':(i===current?'now':'')}"></i>`).join('');
+  document.body.classList.toggle('on-title', (SLIDES[current].cls||'').indexOf('title-slide') >= 0);
+}
+function updateChrome(){
+  renderStrip();
+  document.getElementById('curNum').textContent = String(current+1).padStart(2,'0');
+  document.getElementById('progress').style.width = ((current+1)/SLIDES.length*100)+'%';
+}
+
+function showFragsInstant(slideEl){
+  slideEl.querySelectorAll('.frag').forEach(f=>f.classList.add('visible'));
+}
+function hideFrags(slideEl){
+  slideEl.querySelectorAll('.frag').forEach(f=>f.classList.remove('visible'));
+}
+
+function cutFlash(cb){
+  const flash = document.getElementById('cutflash');
+  flash.classList.add('flash');
+  setTimeout(()=>{ cb(); flash.classList.remove('flash'); }, 130);
+}
+
+function goTo(index, enterAtEnd){
+  if(index < 0 || index >= SLIDES.length || index === current) return;
+  const doSwitch = ()=>{
+    slideEls[current].classList.remove('active');
+    slideEls[current].classList.add('leaving');
+    hideFrags(slideEls[current]);
+    setTimeout(()=>slideEls[current].classList.remove('leaving'), 700);
+    current = index;
+    const el = slideEls[current];
+    el.classList.add('active');
+    if(enterAtEnd){ showFragsInstant(el); }
+    updateChrome();
+  };
+  if(SLIDES[index].actBreak){ cutFlash(doSwitch); } else { doSwitch(); }
+}
+
+function next(){
+  const el = slideEls[current];
+  const frags = el.querySelectorAll('.frag');
+  const shown = el.querySelectorAll('.frag.visible');
+  if(shown.length < frags.length){
+    frags[shown.length].classList.add('visible');
+  } else {
+    goTo(current+1, false);
+  }
+}
+function prev(){
+  const el = slideEls[current];
+  const shown = el.querySelectorAll('.frag.visible');
+  if(shown.length > 0){
+    shown[shown.length-1].classList.remove('visible');
+  } else {
+    goTo(current-1, true);
+  }
+}
+
+document.addEventListener('keydown', (e)=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){ e.preventDefault(); next(); }
+  else if(['ArrowLeft','PageUp'].includes(e.key)){ e.preventDefault(); prev(); }
+  else if(e.key.toLowerCase()==='f'){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+});
+document.getElementById('nextBtn').addEventListener('click', next);
+document.getElementById('prevBtn').addEventListener('click', prev);
+
+// click on right/left thirds of screen to navigate (ignore clicks on video/controls)
+deck.addEventListener('click', (e)=>{
+  if(e.target.closest('.video-frame')) return;
+  const x = e.clientX / window.innerWidth;
+  if(x > 0.5) next(); else prev();
+});
+
+// init
+slideEls[0].classList.add('active');
+showFragsInstant(slideEls[0]);
+updateChrome();
+
+// warn if opened as a local file — YouTube embeds will not play inline from file://
+if(location.protocol === 'file:'){
+  const w = document.getElementById('protocolWarning');
+  w.style.display = 'block';
+  document.getElementById('dismissWarning').addEventListener('click', ()=> w.style.display='none');
+}
+</script>
+</body>
+</html>
